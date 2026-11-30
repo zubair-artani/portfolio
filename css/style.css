@@ -8,8 +8,10 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0;padding:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px);-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--text);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vmax 40vmax at 92% -8%,rgba(88,166,255,.10),transparent 60%),radial-gradient(50vmax 40vmax at -8% 45%,rgba(63,185,80,.08),transparent 60%),radial-gradient(rgba(139,148,158,.13) 1px,transparent 1.2px) 0 0/28px 28px}
 img{display:block;max-width:100%}
 a{color:var(--cyan);text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:3px}

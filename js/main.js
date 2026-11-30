@@ -35,11 +35,9 @@ function main(){
     $$('main section[id]').forEach(function(s){ spy.observe(s); });
   }
 
-  /* ---------- hero typing (first load of the session only) ---------- */
+  /* ---------- hero typing (plays on every page load; skipped if the OS asks for reduced motion) ---------- */
   var typed = $('.typed'), tagline = $('.tagline');
-  var seen = false;
-  try { seen = sessionStorage.getItem('za-typed') === '1'; sessionStorage.setItem('za-typed', '1'); } catch (e) {}
-  if (typed && !RM && !seen){
+  if (typed && !RM){
     var full = typed.textContent, i = 0;
     typed.textContent = '';
     tagline.classList.add('typing');
