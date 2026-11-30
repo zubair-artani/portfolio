@@ -17,10 +17,10 @@
 <meta name="twitter:title" content="Zubair Artani · Senior PHP &amp; Laravel Developer">
 <meta name="twitter:description" content="7+ years building Laravel applications, WordPress sites and Shopify stores that run real businesses.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<!-- Google Fonts: Chakra Petch + JetBrains Mono -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -107,31 +107,83 @@
   </section>
 
   <!-- SERVICES -->
-  <section id="services" aria-labelledby="services-title">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 id="services-title"><span class="h-c" aria-hidden="true">const </span>services<span class="h-m" aria-hidden="true"> = [...]</span></h2>
-        <p class="lead">Six kinds of work I take on, from a first store to a multi-tenant product. Drag the ring to spin it, or use the arrow buttons.</p>
-      </div>
+    <section id="services" aria-labelledby="services-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="services-title"><span class="h-c" aria-hidden="true">const </span>services<span class="h-m" aria-hidden="true"> = [...]</span></h2>
+          <p class="lead">Select any module to inspect the deliverables, architecture specs, and stack behind how I build it.</p>
+        </div>
 
-      <div class="ring-stage" id="ring-stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Services. Use left and right arrow keys to rotate.">
-        <ul class="ring" id="ring">
-          <li class="window svc"><div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fname">shop.liquid</span></div><div class="svc-body"><span class="svc-num" aria-hidden="true">01</span><h3>E-commerce stores</h3><p>Shopify and WooCommerce stores with clear product pages, a checkout that works on any phone, and the integrations your orders depend on.</p></div></li>
-          <li class="window svc"><div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fname">saas.php</span></div><div class="svc-body"><span class="svc-num" aria-hidden="true">02</span><h3>SaaS platforms</h3><p>Multi-tenant Laravel products with accounts, roles, subscriptions and billing, structured so new features don't break old ones.</p></div></li>
-          <li class="window svc"><div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fname">erp.php</span></div><div class="svc-body"><span class="svc-num" aria-hidden="true">03</span><h3>ERP and admin panels</h3><p>Back-office systems for orders, stock, staff and reports, so your team stops running the business out of spreadsheets.</p></div></li>
-          <li class="window svc"><div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fname">company.php</span></div><div class="svc-body"><span class="svc-num" aria-hidden="true">04</span><h3>Company websites</h3><p>Fast, well-structured sites on WordPress or custom code that explain what you do and are easy for your team to update.</p></div></li>
-          <li class="window svc"><div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fname">app.php</span></div><div class="svc-body"><span class="svc-num" aria-hidden="true">05</span><h3>Custom web applications</h3><p>Tools built around how your business actually works: bookings, quotes, approvals, client portals.</p></div></li>
-          <li class="window svc"><div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fname">api.php</span></div><div class="svc-body"><span class="svc-num" aria-hidden="true">06</span><h3>API development and integration</h3><p>REST APIs and third-party integrations for payments, shipping, CRMs and anything else your system needs to talk to.</p></div></li>
-        </ul>
+        <div class="svc-inspector" id="svc-inspector">
+          <!-- Left: Interactive Module List -->
+          <div class="svc-nav" role="tablist" aria-label="Service modules">
+            <button class="svc-tab" type="button" role="tab" aria-selected="true" data-svc="0">
+              <span class="svc-idx">01</span>
+              <span class="svc-meta">
+                <strong>E-commerce stores</strong>
+                <small>shop.liquid · Shopify &amp; WooCommerce</small>
+              </span>
+              <span class="svc-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button class="svc-tab" type="button" role="tab" aria-selected="false" data-svc="1">
+              <span class="svc-idx">02</span>
+              <span class="svc-meta">
+                <strong>SaaS platforms</strong>
+                <small>saas.php · Multi-tenant Laravel</small>
+              </span>
+              <span class="svc-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button class="svc-tab" type="button" role="tab" aria-selected="false" data-svc="2">
+              <span class="svc-idx">03</span>
+              <span class="svc-meta">
+                <strong>ERP and admin panels</strong>
+                <small>erp.php · Operations &amp; Inventory</small>
+              </span>
+              <span class="svc-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button class="svc-tab" type="button" role="tab" aria-selected="false" data-svc="3">
+              <span class="svc-idx">04</span>
+              <span class="svc-meta">
+                <strong>Company websites</strong>
+                <small>company.php · WordPress &amp; Custom</small>
+              </span>
+              <span class="svc-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button class="svc-tab" type="button" role="tab" aria-selected="false" data-svc="4">
+              <span class="svc-idx">05</span>
+              <span class="svc-meta">
+                <strong>Custom web applications</strong>
+                <small>app.php · Portals &amp; Workflows</small>
+              </span>
+              <span class="svc-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button class="svc-tab" type="button" role="tab" aria-selected="false" data-svc="5">
+              <span class="svc-idx">06</span>
+              <span class="svc-meta">
+                <strong>API development &amp; integration</strong>
+                <small>api.php · Webhooks, Payments &amp; CRMs</small>
+              </span>
+              <span class="svc-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <!-- Right: Live Terminal / Spec Output Window -->
+          <div class="window svc-panel" id="svc-panel" role="tabpanel" aria-live="polite">
+            <div class="bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="fname" id="svc-fname">shop.liquid</span>
+              <span class="svc-status">READY</span>
+            </div>
+            <div class="svc-detail" id="svc-detail"></div>
+          </div>
+        </div>
       </div>
-      <div class="ring-ui">
-        <button class="icon-btn" type="button" id="ring-prev" aria-label="Previous service">←</button>
-        <span class="hint" aria-hidden="true">drag to spin</span>
-        <button class="icon-btn" type="button" id="ring-next" aria-label="Next service">→</button>
-      </div>
-      <p class="sr-only" id="ring-live" aria-live="polite"></p>
-    </div>
-  </section>
+    </section>
 
   <!-- PROJECTS -->
   <section id="projects" aria-labelledby="projects-title">

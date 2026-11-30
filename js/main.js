@@ -70,97 +70,137 @@ function main(){
     counters.forEach(function(el){ cio.observe(el); });
   }
 
-  /* ---------- 3D services ring ---------- */
-  var stage = $('#ring-stage'), ring = $('#ring'), cards = $$('.svc', ring), ringLive = $('#ring-live');
-  var N = cards.length, STEP = 360 / N, R = 300;
-  var ang = 0, vel = 0, target = null, dragging = false, lastX = 0, lastT = 0, hover = false, front = -1;
-  var AUTO = -0.006;            /* degrees per ms, about 6 deg per second */
-  var SENS = 0.32;              /* degrees per dragged pixel */
-  var running = false, raf = 0, prev = 0;
-
-  function layout(){
-    var w = cards[0].offsetWidth || 240;
-    R = Math.round((w / 2) / Math.tan(Math.PI / N)) + 36;
-    cards.forEach(function(c, i){ c.style.transform = 'rotateY(' + (i * STEP) + 'deg) translateZ(' + R + 'px)'; });
-    render();
-  }
-  function norm(a){ return ((a % 360) + 540) % 360 - 180; }
-  function render(){
-    ring.style.transform = 'translateZ(' + (-R) + 'px) rotateY(' + ang + 'deg)';
-    var best = 0, bestD = 999;
-    for (var i = 0; i < N; i++){ var d = Math.abs(norm(i * STEP + ang)); if (d < bestD){ bestD = d; best = i; } }
-    if (best !== front){
-      if (front > -1) cards[front].classList.remove('front');
-      cards[best].classList.add('front');
-      front = best;
+  /* ---------- Interactive Services Inspector ---------- */
+  var SERVICES_DATA = [
+    {
+      file: 'shop.liquid',
+      kicker: '// module 01 · e-commerce engineering',
+      title: 'E-commerce stores',
+      desc: 'Shopify and WooCommerce stores engineered for fast product discovery, custom product configurations, and frictionless mobile checkout.',
+      deliverables: [
+        'Custom Liquid themes, metafield attributes & collection filtering',
+        'Checkout carry-over logic, custom shipping & tax rules',
+        'Payment gateway, ERP & fulfillment webhook integrations'
+      ],
+      code: '<span class="cm">// Carry custom metafield specs into line-item checkout</span>\n<span class="kw">const</span> lineItem = { <span class="fn">variantId</span>, <span class="fn">properties</span>: product.metafields.specs };'
+    },
+    {
+      file: 'saas.php',
+      kicker: '// module 02 · multi-tenant architecture',
+      title: 'SaaS platforms',
+      desc: 'Multi-tenant Laravel applications built from the schema up with isolated tenant data, role-based access, and recurring subscription billing.',
+      deliverables: [
+        'Tenant-aware database architecture & granular permissions',
+        'Stripe & PayPal subscriptions with idempotent webhooks',
+        'Queued background jobs, audit logs & clean modular codebase'
+      ],
+      code: '<span class="cm">// Idempotent subscription webhook handler</span>\n<span class="kw">Route</span>::<span class="fn">post</span>(<span class="str">\'/webhooks/billing\'</span>, [<span class="fn">BillingWebhookController</span>::class, <span class="str">\'handle\'</span>]);'
+    },
+    {
+      file: 'erp.php',
+      kicker: '// module 03 · back-office systems',
+      title: 'ERP and admin panels',
+      desc: 'Internal operations software for orders, inventory, staff workflows, and live reporting—replacing brittle spreadsheets with structured data.',
+      deliverables: [
+        'Custom Livewire / Laravel dashboards & approval pipelines',
+        'Real-time stock tracking, invoicing & automated CSV/PDF reports',
+        'Role-restricted staff portals with full activity history'
+      ],
+      code: '<span class="cm">// Atomic stock reservation inside DB transaction</span>\n<span class="kw">DB</span>::<span class="fn">transaction</span>(<span class="kw">fn</span> () => $inventory-><span class="fn">allocate</span>($order->items));'
+    },
+    {
+      file: 'company.php',
+      kicker: '// module 04 · web presence & cms',
+      title: 'Company websites',
+      desc: 'Fast, cleanly structured WordPress or custom-built marketing websites your team can edit safely without breaking layouts or page speed.',
+      deliverables: [
+        'Custom WordPress themes, ACF blocks & lightweight plugins',
+        'Technical SEO structure, Core Web Vitals & asset optimization',
+        'Lead capture forms wired directly into your CRM or inbox'
+      ],
+      code: '<span class="cm">// Clean custom shortcode & structured block output</span>\n<span class="fn">add_shortcode</span>(<span class="str">\'case_study_grid\'</span>, [<span class="fn">PortfolioBlocks</span>::class, <span class="str">\'render\'</span>]);'
+    },
+    {
+      file: 'app.php',
+      kicker: '// module 05 · bespoke web software',
+      title: 'Custom web applications',
+      desc: 'Tailored portals for bookings, client onboarding, quoting engines, and practice management built around how your team actually operates.',
+      deliverables: [
+        'Custom database modeling & multi-step business workflows',
+        'Client portals with document uploads, status tracking & alerts',
+        'Shared backend architecture ready for web and mobile clients'
+      ],
+      code: '<span class="cm">// Unified portal & mobile client service layer</span>\n<span class="kw">return</span> $this-><span class="fn">appointmentService</span>-><span class="fn">schedule</span>($request-><span class="fn">validated</span>());'
+    },
+    {
+      file: 'api.php',
+      kicker: '// module 06 · systems & automation',
+      title: 'API development & integration',
+      desc: 'REST APIs and automated data pipelines connecting your website, CRM, phone/booking tools, and internal reporting into one reliable flow.',
+      deliverables: [
+        'Versioned Laravel REST APIs with token / OAuth authentication',
+        'Bi-directional sync with Zoho, Calendly, Zoom, Slack & webhooks',
+        'Retry queues, rate-limit handling & structured error logging'
+      ],
+      code: '<span class="cm">// Dispatch lead attribution sync to CRM queue</span>\n<span class="fn">SyncLeadToCrmJob</span>::<span class="fn">dispatch</span>($leadPayload)-><span class="fn">onQueue</span>(<span class="str">\'integrations\'</span>);'
     }
-  }
-  function paused(){ return RM || hover || stage.contains(document.activeElement); }
-  function frame(t){
-    var dt = Math.min(48, t - prev); prev = t;
-    if (!dragging){
-      if (target !== null){
-        var d = target - ang;
-        if (Math.abs(d) < 0.05){ ang = target; target = null; }
-        else ang += d * Math.min(1, dt * 0.01);
-        vel = 0;
-      } else {
-        var goal = paused() ? 0 : AUTO;
-        ang += vel * dt;
-        vel += (goal - vel) * (1 - Math.pow(0.965, dt / 16.7));
-      }
-    }
-    render();
-    raf = requestAnimationFrame(frame);
-  }
-  function start(){ if (running) return; running = true; prev = performance.now(); raf = requestAnimationFrame(frame); }
-  function stop(){ running = false; cancelAnimationFrame(raf); }
+  ];
 
-  if ('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){ es[0].isIntersecting ? start() : stop(); }).observe(stage);
-  } else start();
+  var svcTabs = $$('.svc-tab');
+  var svcDetail = $('#svc-detail');
+  var svcFname = $('#svc-fname');
 
-  stage.addEventListener('pointerdown', function(e){
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    dragging = true; target = null; vel = 0;
-    lastX = e.clientX; lastT = performance.now();
-    stage.classList.add('dragging');
-    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
-  });
-  stage.addEventListener('pointermove', function(e){
-    if (!dragging) return;
-    var now = performance.now(), dA = (e.clientX - lastX) * SENS, dtm = Math.max(1, now - lastT);
-    ang += dA;
-    vel = vel * 0.4 + (dA / dtm) * 0.6;
-    lastX = e.clientX; lastT = now;
-    if (!running) render();
-  });
-  function endDrag(){
-    if (!dragging) return;
-    dragging = false; stage.classList.remove('dragging');
-    if (RM || performance.now() - lastT > 90) vel = 0;
-    vel = Math.max(-1.2, Math.min(1.2, vel));
-  }
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function(ev){ stage.addEventListener(ev, endDrag); });
-  stage.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse') hover = true; });
-  stage.addEventListener('pointerleave', function(){ hover = false; });
-  stage.addEventListener('dragstart', function(e){ e.preventDefault(); });
+  function renderService(idx) {
+    var item = SERVICES_DATA[idx];
+    if (!item || !svcDetail) return;
 
-  function snap(dir){
-    var base = target !== null ? target : ang;
-    target = Math.round(base / STEP) * STEP - dir * STEP;
-    if (RM || !running){ ang = target; target = null; render(); }
-    var idx = ((Math.round(-target / STEP) % N) + N) % N;
-    ringLive.textContent = 'Service ' + (idx + 1) + ' of ' + N + ': ' + $('h3', cards[idx]).textContent;
+    svcTabs.forEach(function (t, i) {
+      t.setAttribute('aria-selected', String(i === idx));
+    });
+
+    if (svcFname) svcFname.textContent = item.file;
+
+    svcDetail.innerHTML =
+      '<div class="svc-detail-head">' +
+        '<span class="svc-detail-kicker">' + esc(item.kicker) + '</span>' +
+        '<h3>' + esc(item.title) + '</h3>' +
+        '<p>' + esc(item.desc) + '</p>' +
+      '</div>' +
+      '<ul class="svc-deliverables">' +
+        item.deliverables.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') +
+      '</ul>' +
+      '<pre class="svc-code"><code>' + item.code + '</code></pre>' +
+      '<div class="svc-cta-row">' +
+        '<a class="btn btn-primary" href="#contact">Discuss ' + esc(item.title.toLowerCase()) + ' <span class="arr" aria-hidden="true">→</span></a>' +
+      '</div>';
+
+    /* Re-trigger subtle fade animation */
+    svcDetail.style.animation = 'none';
+    void svcDetail.offsetWidth;
+    svcDetail.style.animation = '';
   }
-  $('#ring-next').addEventListener('click', function(){ snap(1); });
-  $('#ring-prev').addEventListener('click', function(){ snap(-1); });
-  stage.addEventListener('keydown', function(e){
-    if (e.key === 'ArrowRight'){ e.preventDefault(); snap(1); }
-    else if (e.key === 'ArrowLeft'){ e.preventDefault(); snap(-1); }
-  });
-  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(layout, 120); });
-  layout();
+
+  if (svcTabs.length) {
+    svcTabs.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () {
+        renderService(idx);
+      });
+      tab.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          var next = (idx + 1) % svcTabs.length;
+          svcTabs[next].focus();
+          renderService(next);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          var prev = (idx - 1 + svcTabs.length) % svcTabs.length;
+          svcTabs[prev].focus();
+          renderService(prev);
+        }
+      });
+    });
+    renderService(0);
+  }
 
   /* ---------- projects + filter tabs ---------- */
   var grid = $('#project-grid'), tabs = $('#project-tabs'), pLive = $('#project-live');
@@ -174,7 +214,7 @@ function main(){
   grid.innerHTML = PROJECTS.length ? PROJECTS.map(function(p){
     var link = p.url
       ? '<a class="live" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">Open live site <span aria-hidden="true">↗</span><span class="sr-only"> for ' + esc(p.title) + ' (opens in a new tab)</span></a>'
-      : '<span class="live missing">Open live site · add URL in PROJECTS</span>';
+      : '<span class="live missing">Private / Client build · Architecture details on request</span>';
     return '<article class="window project" data-cat="' + esc(p.category) + '">' +
       '<div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fname">' + esc(p.file || 'project.php') + '</span>' +
       (p.sample ? '<span class="badge">Sample</span>' : '') + '</div>' +
