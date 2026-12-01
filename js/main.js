@@ -7,7 +7,7 @@ function main(){
   if (mq.addEventListener) mq.addEventListener('change', function(e){ RM = e.matches; });
   var EMAIL = 'zubairartani7@gmail.com';
   /* Optional: paste a Formspree URL (https://formspree.io/f/xxxx) to receive form messages by email without opening a mail app */
-  var FORM_ENDPOINT = '';
+  var FORM_ENDPOINT = 'https://formspree.io/f/mqpqvwgr';
   var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
 
   /* ---------- mobile nav ---------- */
